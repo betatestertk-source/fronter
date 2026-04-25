@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fronter - Automatizaciones Empresariales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .nav a:hover {
+            color: #ffd700;
+        }
+        
+        .container {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .automations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .automation-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        
+        .automation-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .automation-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .automation-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .automation-description {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 0.5rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: 2rem auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            background: none;
+            border: none;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .automation-preview {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 2000;
+            overflow-y: auto;
+        }
+        
+        .preview-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .preview-content {
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .permission-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .console-output {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 1.5rem 0;
+            min-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .credentials-box {
+            background: #f8f9fa;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            margin-top: 1rem;
+            display: none;
+            font-weight: 500;
+        }
+        
+        .success-message {
+            color: #28a745;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Fronter</div>
+        <div class="nav">
+            <a onclick="scrollToSection('home')">Inicio</a>
+            <a onclick="scrollToSection('automations')">Automatizaciones</a>
+            <a onclick="showAbout()">Acerca de</a>
+        </div>
+    </div>
+    
+    <div class="container" id="home">
+        <h1 style="color: white; text-align: center; margin-bottom: 2rem;">
+            Automatizaciones Empresariales
+        </h1>
+        <p style="color: white; text-align: center; margin-bottom: 2rem; font-size: 1.1rem;">
+            Soluciones inteligentes para optimizar tus procesos empresariales
+        </p>
+        
+        <div class="automations-grid" id="automationsGrid">
+            <!-- Se genera dinámicamente -->
+        </div>
+    </div>
+    
+    <!-- Modal de Pago -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closePaymentModal()">&times;</button>
+            <h2>Comprar Automatización</h2>
+            <div id="paymentDetails"></div>
+            <div class="form-group">
+                <label>Nombre Completo</label>
+                <input type="text" id="customerName" placeholder="Ingresa tu nombre completo">
+            </div>
+            <div class="form-group">
+                <label>Correo Electrónico</label>
+                <input type="email" id="customerEmail" placeholder="tu@email.com">
+            </div>
+            <div class="form-group">
+                <label>Tarjeta de Crédito</label>
+                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+            </div>
+            <button class="btn" onclick="processPayment()">Pagar Ahora</button>
+        </div>
+    </div>
+    
+    <!-- Modal de Credenciales -->
+    <div class="modal" id="credentialsModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeCredentialsModal()">&times;</button>
+            <h2 style="color: #28a745;">✅ ¡Compra Exitosa!</h2>
+            <div id="credentialsContent"></div>
+        </div>
+    </div>
+    
+    <!-- Modal de Login -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+            <h2>Iniciar Sesión</h2>
+            <div id="loginAutomationTitle" style="margin-bottom: 1rem;"></div>
+            <div class="form-group">
+                <label>ID de Usuario</label>
+                <input type="text" id="loginId" placeholder="Ingresa tu ID (Ej: FR-ABC123)">
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña">
+            </div>
+            <button class="btn" onclick="loginToAutomation()">Acceder</button>
+            <div class="error-message" id="loginError"></div>
+        </div>
+    </div>
+    
+    <!-- Preview de Automatización -->
+    <div class="automation-preview" id="automationPreview">
+        <div class="preview-header">
+            <h2 id="previewTitle"></h2>
+            <button class="btn" style="width: auto; padding: 0.5rem 1.5rem;" onclick="closePreview()">Cerrar Automatización</button>
+        </div>
+        <div class="preview-content" id="previewContent">
+        </div>
+    </div>
+
+    <script>
+        // ============ BASE DE DATOS SIMULADA ============
+        class LocalDatabase {
+            constructor() {
+                this.initialize();
+            }
+            
+            initialize() {
+                if (!localStorage.getItem('fronter_users')) {
+                    localStorage.setItem('fronter_users', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('fronter_purchases')) {
+                    localStorage.setItem('fronter_purchases', JSON.stringify([]));
+                }
+            }
+            
+            saveUser(userId, userData) {
+                const users = this.getAllUsers();
+                users[userId] = userData;
+                localStorage.setItem('fronter_users', JSON.stringify(users));
+                return true;
+            }
+            
+            getUser(userId) {
+                const users = this.getAllUsers();
+                return users[userId] || null;
+            }
+            
+            getAllUsers() {
+                try {
+                    return JSON.parse(localStorage.getItem('fronter_users')) || {};
+                } catch(e) {
+                    console.error('Error al leer usuarios:', e);
+                    return {};
+                }
+            }
+            
+            addPurchase(purchaseData) {
+                const purchases = this.getAllPurchases();
+                purchases.push(purchaseData);
+                localStorage.setItem('fronter_purchases', JSON.stringify(purchases));
+                return true;
+            }
+            
+            getAllPurchases() {
+                try {
+                    return JSON.parse(localStorage.getItem('fronter_purchases')) || [];
+                } catch(e) {
+                    console.error('Error al leer compras:', e);
+                    return [];
+                }
+            }
+            
+            isIdUnique(userId) {
+                return !this.getUser(userId);
+            }
+        }
+        
+        const db = new LocalDatabase();
+        
+        // ============ CATÁLOGO DE AUTOMATIZACIONES ============
+        const automations = [
+            {
+                id: 'auto-invoice-001',
+                name: 'Facturación Automática',
+                icon: '📊',
+                description: 'Sistema inteligente que genera y envía facturas automáticamente. Se integra con tu ERP y programa envíos periódicos a clientes.',
+                price: 299,
+                category: 'finanzas',
+                permissions: ['Acceso a archivos locales', 'Conexión a internet', 'Envío de emails', 'Lectura de base de datos']
+            },
+            {
+                id: 'auto-reports-002',
+                name: 'Reportes Inteligentes',
+                icon: '📈',
+                description: 'Genera reportes empresariales automatizados con análisis de datos, gráficos dinámicos y dashboards personalizables en tiempo real.',
+                price: 399,
+                category: 'analytics',
+                permissions: ['Acceso a base de datos', 'Generación de archivos PDF', 'Conexión a APIs externas', 'Análisis de datos']
+            },
+            {
+                id: 'auto-backup-003',
+                name: 'Backup Automático Empresarial',
+                icon: '💾',
+                description: 'Sistema de respaldo automático con encriptación AES-256. Programa backups periódicos y almacenamiento cloud seguro.',
+                price: 199,
+                category: 'seguridad',
+                permissions: ['Acceso total a archivos', 'Conexión a servicios cloud', 'Programación de tareas', 'Encriptación de datos']
+            },
+            {
+                id: 'auto-email-004',
+                name: 'Email Marketing Automatizado',
+                icon: '📧',
+                description: 'Plataforma de email marketing con segmentación inteligente, pruebas A/B automáticas y análisis de conversión detallado.',
+                price: 249,
+                category: 'marketing',
+                permissions: ['Acceso a lista de contactos', 'Envío masivo de emails', 'Análisis de métricas', 'Programación de campañas']
+            },
+            {
+                id: 'auto-inventory-005',
+                name: 'Control de Inventario Inteligente',
+                icon: '🏭',
+                description: 'Gestión automática de inventario con predicción de demanda, alertas de stock bajo y reorden automático a proveedores.',
+                price: 349,
+                category: 'operaciones',
+                permissions: ['Acceso a base de datos', 'Conexión con proveedores', 'Notificaciones automáticas', 'Análisis predictivo']
+            },
+            {
+                id: 'auto-hr-006',
+                name: 'RRHH Automatizado',
+                icon: '👥',
+                description: 'Automatización completa de RRHH: onboarding digital, evaluación de desempeño, gestión de vacaciones y control horario.',
+                price: 449,
+                category: 'rrhh',
+                permissions: ['Acceso a datos de empleados', 'Generación de documentos', 'Integración con nómina', 'Control de asistencia']
+            }
+        ];
+        
+        let currentAutomationId = null;
+        
+        // ============ RENDERIZAR AUTOMATIZACIONES ============
+        function renderAutomations() {
+            const grid = document.getElementById('automationsGrid');
+            if (!grid) {
+                console.error('No se encontró el contenedor de automatizaciones');
+                return;
+            }
+            
+            grid.innerHTML = '';
+            
+            automations.forEach(auto => {
+                const card = document.createElement('div');
+                card.className = 'automation-card';
+                card.innerHTML = `
+                    <div class="automation-icon">${auto.icon}</div>
+                    <div class="automation-title">${auto.name}</div>
+                    <div class="automation-description">${auto.description}</div>
+                    <div class="price">$${auto.price} USD</div>
+                    <button class="btn" onclick="buyAutomation('${auto.id}')">
+                        Comprar Ahora
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        // ============ FUNCIONES DE COMPRA ============
+        function buyAutomation(autoId) {
+            currentAutomationId = autoId;
+            const auto = automations.find(a => a.id === autoId);
+            
+            if (!auto) {
+                alert('Error: Automatización no encontrada');
+                return;
+            }
+            
+            const detailsHTML = `
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <p><strong>Automatización:</strong> ${auto.name}</p>
+                    <p><strong>Precio:</strong> $${auto.price} USD</p>
+                    <p><strong>Categoría:</strong> ${auto.category}</p>
+                    <p><strong>Permisos requeridos:</strong></p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        ${auto.permissions.map(p => `<li>${p}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('paymentDetails').innerHTML = detailsHTML;
+            document.getElementById('paymentModal').style.display = 'block';
+            
+            // Limpiar campos
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerEmail').value = '';
+            document.getElementById('cardNumber').value = '';
+        }
+        
+        function processPayment() {
+            const name = document.getElementById('customerName').value.trim();
+            const email = document.getElementById('customerEmail').value.trim();
+            const cardNumber = document.getElementById('cardNumber').value.trim();
+            
+            // Validaciones
+            if (!name || !email || !cardNumber) {
+                alert('Por favor completa todos los campos obligatorios');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                alert('Por favor ingresa un correo electrónico válido');
+                return;
+            }
+            
+            if (cardNumber.replace(/\s/g, '').length < 16) {
+                alert('Por favor ingresa un número de tarjeta válido');
+                return;
+            }
+            
+            // Simular procesamiento de pago
+            const processingBtn = document.querySelector('#paymentModal .btn');
+            processingBtn.textContent = 'Procesando pago...';
+            processingBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Generar credenciales únicas
+                const userId = generateUserId();
+                const password = generatePassword();
+                
+                const auto = automations.find(a => a.id === currentAutomationId);
+                
+                if (!auto) {
+                    alert('Error al procesar la compra');
+                    processingBtn.textContent = 'Pagar Ahora';
+                    processingBtn.disabled = false;
+                    return;
+                }
+                
+                // Guardar en base de datos
+                const userData = {
+                    name: name,
+                    email: email,
+                    automationId: currentAutomationId,
+                    automationName: auto.name,
+                    password: password,
+                    purchaseDate: new Date().toISOString(),
+                    activated: false,
+                    cardLast4: cardNumber.replace(/\s/g, '').slice(-4)
+                };
+                
+                db.saveUser(userId, userData);
+                
+                // Registrar compra
+                db.addPurchase({
+                    userId: userId,
+                    automationId: currentAutomationId,
+                    automationName: auto.name,
+                    customerName: name,
+                    customerEmail: email,
+                    amount: auto.price,
+                    date: new Date().toISOString(),
+                    cardLast4: cardNumber.replace(/\s/g, '').slice(-4)
+                });
+                
+                // Mostrar credenciales
+                showCredentials(userId, password, auto);
+                
+                processingBtn.textContent = 'Pagar Ahora';
+                processingBtn.disabled = false;
+                closePaymentModal();
+                
+            }, 2000);
+        }
+        
+        function showCredentials(userId, password, auto) {
+            const contentHTML = `
+                <p>Has adquirido exitosamente:</p>
+                <p style="font-size: 1.2rem; font-weight: bold; color: #764ba2;">${auto.name}</p>
+                
+                <div class="credentials-box">
+                    <h3 style="color: #333;">🔑 Tus Credenciales de Acceso</h3>
+                    <div style="background: white; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                        <p style="font-size: 1.3rem; margin: 0.5rem 0;">
+                            <strong>ID:</strong> <span style="font-family: 'Courier New', monospace; background: #e9ecef; padding: 0.2rem 0.5rem; border-radius: 4px;">${userId}</span>
+                        </p>
+                        <p style="font-size: 1.3rem; margin: 0.5rem 0;">
+                            <strong>Contraseña:</strong> <span style="font-family: 'Courier New', monospace; background: #e9ecef; padding: 0.2rem 0.5rem; border-radius: 4px;">${password}</span>
+                        </p>
+                    </div>
+                    <p style="color: #dc3545; font-weight: bold; margin-top: 1rem;">
+                        ⚠️ IMPORTANTE: Guarda estas credenciales. Solo se muestran una vez por seguridad.
+                    </p>
+                </div>
+                
+                <button class="btn" onclick="closeCredentialsModal(); openLoginModal('${auto.id}')">
+                    Ir a Iniciar Sesión
+                </button>
+                <button class="btn btn-secondary" onclick="printCredentials('${userId}', '${password}', '${auto.name}')">
+                    🖨️ Imprimir Credenciales
+                </button>
+            `;
+            
+            document.getElementById('credentialsContent').innerHTML = contentHTML;
+            document.getElementById('credentialsModal').style.display = 'block';
+        }
+        
+        // ============ FUNCIONES DE LOGIN ============
+        function openLoginModal(autoId) {
+            currentAutomationId = autoId;
+            const auto = automations.find(a => a.id === autoId);
+            
+            if (auto) {
+                document.getElementById('loginAutomationTitle').innerHTML = 
+                    `<p style="font-size: 1.1rem;">Accediendo a: <strong style="color: #764ba2;">${auto.name}</strong></p>`;
+            }
+            
+            document.getElementById('loginId').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('loginModal').style.display = 'block';
+        }
+        
+        function loginToAutomation() {
+            const userId = document.getElementById('loginId').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const errorDiv = document.getElementById('loginError');
+            
+            errorDiv.style.display = 'none';
+            
+            if (!userId || !password) {
+                errorDiv.textContent = 'Por favor ingresa ID y contraseña';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            const user = db.getUser(userId);
+            
+            if (!user) {
+                errorDiv.textContent = '❌ ID de usuario no encontrado. Verifica tus credenciales.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (user.password !== password) {
+                errorDiv.textContent = '❌ Contraseña incorrecta';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (user.automationId !== currentAutomationId) {
+                errorDiv.textContent = '❌ Este ID no tiene acceso a esta automatización';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (user.activated) {
+                errorDiv.textContent = '⚠️ Este ID ya fue activado anteriormente. Solo se permite un uso.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Activar automatización
+            user.activated = true;
+            user.activationDate = new Date().toISOString();
+            db.saveUser(userId, user);
+            
+            // Mostrar automatización
+            closeLoginModal();
+            showAutomationPreview(currentAutomationId, userId);
+        }
+        
+        // ============ PREVIEW DE AUTOMATIZACIÓN ============
+        function showAutomationPreview(autoId, userId) {
+            const auto = automations.find(a => a.id === autoId);
+            if (!auto) return;
+            
+            document.getElementById('previewTitle').textContent = auto.name + ' - Activada';
+            
+            let contentHTML = `
+                <h2>${auto.icon} ${auto.name}</h2>
+                <p style="color: #666; margin: 1rem 0;">${auto.description}</p>
+                
+                <div class="permission-box">
+                    <h3>⚠️ Permisos Requeridos del Sistema</h3>
+                    <p style="margin-top: 0.5rem;">Esta automatización necesita acceder a:</p>
+                    <ul style="margin: 1rem 0 1rem 2rem;">
+                        ${auto.permissions.map(p => `<li style="margin: 0.3rem 0;"><strong>${p}</strong></li>`).join('')}
+                    </ul>
+                    <p style="font-size: 0.9rem; color: #856404;">
+                        Estos permisos son necesarios para el funcionamiento correcto de la automatización.
+                        Tus datos están protegidos y encriptados.
+                    </p>
+                    <button class="btn" onclick="grantPermissions('${autoId}')" id="grantPermsBtn">
+                        ✅ Conceder Permisos e Iniciar
+                    </button>
+                </div>
+                
+                <div class="console-output" id="console_${autoId}">
+                    > [${new Date().toLocaleTimeString()}] Iniciando ${auto.name}...<br>
+                    > [${new Date().toLocaleTimeString()}] Verificando licencia: Activa<br>
+                    > [${new Date().toLocaleTimeString()}] Usuario ID: ${userId}<br>
+                    > [${new Date().toLocaleTimeString()}] Esperando concesión de permisos del sistema...
+                </div>
+            `;
+            
+            document.getElementById('previewContent').innerHTML = contentHTML;
+            document.getElementById('automationPreview').style.display = 'block';
+        }
+        
+        function grantPermissions(autoId) {
+            const consoleDiv = document.getElementById('console_' + autoId);
+            const permBtn = document.getElementById('grantPermsBtn');
+            const permBox = document.querySelector('.permission-box');
+            
+            if (permBtn) {
+                permBtn.textContent = 'Configurando...';
+                permBtn.disabled = true;
+            }
+            
+            const now = new Date().toLocaleTimeString();
+            
+            const messages = [
+                `> [${now}] Solicitando permisos del sistema operativo...`,
+                `> [${now}] Verificando integridad del sistema...`,
+                `> [${now}] Permisos concedidos exitosamente`,
+                `> [${now}] Configurando parámetros de ejecución...`,
+                `> [${now}] Estableciendo conexiones seguras...`,
+                `> [${now}] Cargando módulos de automatización...`,
+                `> [${now}] ✅ Sistema inicializado correctamente`,
+                `> [${now}] ✅ Automatización ejecutándose en segundo plano`,
+                `> [${now}] Puedes cerrar esta ventana - El proceso continúa`
+            ];
+            
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index < messages.length) {
+                    if (consoleDiv) {
+                        consoleDiv.innerHTML += messages[index] + '<br>';
+                        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+                    }
+                    index++;
+                } else {
+                    clearInterval(interval);
+                    if (permBox) {
+                        permBox.style.display = 'none';
+                    }
+                }
+            }, 800);
+        }
+        
+        // ============ FUNCIONES AUXILIARES ============
+        function generateUserId() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = 'FR-';
+            for (let i = 0; i < 8; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            // Verificar que sea único
+            if (!db.isIdUnique(result)) {
+                return generateUserId(); // Recursivo si ya existe
+            }
+            return result;
+        }
+        
+        function generatePassword() {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*';
+            let result = '';
+            for (let i = 0; i < 16; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+        
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        function printCredentials(userId, password, automationName) {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Credenciales Fronter</title>
+                        <style>
+                            body { font-family: Arial; padding: 2rem; }
+                            .header { color: #764ba2; border-bottom: 2px solid #764ba2; padding-bottom: 1rem; }
+                            .cred { background: #f0f0f0; padding: 1rem; margin: 1rem 0; font-size: 1.2rem; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1 class="header">Fronter - Credenciales de Acceso</h1>
+                        <h2>${automationName}</h2>
+                        <div class="cred">
+                            <p><strong>ID:</strong> ${userId}</p>
+                            <p><strong>Contraseña:</strong> ${password}</p>
+                        </div>
+                        <p>Fecha: ${new Date().toLocaleDateString()}</p>
+                        <p style="color: red;">⚠️ Guarde estas credenciales de forma segura</p>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        // ============ FUNCIONES DE CIERRE ============
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+        
+        function closeCredentialsModal() {
+            document.getElementById('credentialsModal').style.display = 'none';
+        }
+        
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('loginId').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+        
+        function closePreview() {
+            if (confirm('¿Estás seguro de cerrar? La automatización seguirá ejecutándose en segundo plano.')) {
+                document.getElementById('automationPreview').style.display = 'none';
+            }
+        }
+        
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function showAbout() {
+            alert('Fronter - Plataforma de Automatizaciones Empresariales\n\n' +
+                  'Versión 1.0\n' +
+                  'Automatizaciones inteligentes para empresas\n\n' +
+                  'Para soporte técnico: soporte@fronter.com');
+        }
+        
+        // Cerrar modales al hacer clic fuera
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // Panel de administración para ver datos (accesible desde consola)
+        console.log('🔧 Fronter Admin - Para ver datos de compras y usuarios:');
+        console.log('  - Ver todas las compras: showPurchases()');
+        console.log('  - Ver todos los usuarios: showUsers()');
+        
+        window.showPurchases = function() {
+            const purchases = db.getAllPurchases();
+            console.table(purchases);
+            console.log(`Total de compras: ${purchases.length}`);
+            const total = purchases.reduce((sum, p) => sum + p.amount, 0);
+            console.log(`Ingresos totales: $${total} USD`);
+        };
+        
+        window.showUsers = function() {
+            const users = db.getAllUsers();
+            console.table(users);
+            const activated = Object.values(users).filter(u => u.activated).length;
+            console.log(`Usuarios totales: ${Object.keys(users).length}`);
+            console.log(`Automatizaciones activadas: ${activated}`);
+        };
+        
+        // Inicializar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            renderAutomations();
+            console.log('✅ Fronter inicializado correctamente');
+            console.log('📊 Automatizaciones cargadas:', automations.length);
+        });
+        
+        // Prevenir cierre accidental
+        window.addEventListener('beforeunload', function(e) {
+            const previewOpen = document.getElementById('automationPreview').style.display === 'block';
+            if (previewOpen) {
+                e.preventDefault();
+                e.returnValue = 'Tienes una automatización ejecutándose. ¿Estás seguro de salir?';
+            }
+        });
+        
+    </script>
+</body>
+</html>
